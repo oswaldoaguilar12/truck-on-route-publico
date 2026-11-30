@@ -105,11 +105,15 @@ Si ves `→ 401`, la `CLAVE_GPS` no es la misma que en Railway.
 
 ## 8. Comprobar que todo quedó (T1107)
 
-- [ ] El panel abre por HTTPS y entra el administrador.
-- [ ] `admin@truckonroute.mx` con `Admin2026` **no** entra.
-- [ ] Una ubicación sin clave responde 401 (por ejemplo, `npm run simular` sin `CLAVE_GPS`).
-- [ ] La app compilada con la dirección de Railway muestra el camión simulado.
-- [ ] Después de **Redeploy**, el chofer y las rutas que creaste siguen ahí (el Volume funciona).
+Comprobado el 2026-11-30 en https://truck-on-route-publico-production.up.railway.app (capturas en `evidencia/v2.15`).
+
+Notas de la primera vez: en Railway hay que poner **Root Directory = `api`**; para crear `truck_app` se activó un momento el acceso público de MySQL (TCP Proxy), se conectó con Workbench y luego se quitó. La contraseña de `DB_URL` no debe llevar `@ : / '`.
+
+- [x] El panel abre por HTTPS y entra el administrador.
+- [x] `admin@truckonroute.mx` con `Admin2026` **no** entra.
+- [x] Una ubicación sin clave responde 401 (por ejemplo, `npm run simular` sin `CLAVE_GPS`).
+- [x] La app compilada con la dirección de Railway muestra el camión simulado.
+- [x] Después de **Redeploy**, el chofer y las rutas que creaste siguen ahí (el Volume funciona).
 
 ## Pendiente: el ESP32 (T1108)
 
