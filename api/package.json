@@ -1,6 +1,6 @@
 {
   "name": "truck-on-rute-api",
-  "version": "2.15.0",
+  "version": "2.16.0",
   "description": "API de Truck on Rute: recibe y entrega la última ubicación del camión",
   "main": "server.js",
   "scripts": {
