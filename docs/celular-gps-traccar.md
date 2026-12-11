@@ -6,11 +6,11 @@ la muestran igual que la del ESP32 (`fuente: gps`).
 
 ## 1. Instalar Traccar Client en el celular
 
-- Android 5 (por ejemplo Huawei Y5): instala la **versión 7.9** (la última que acepta Android 5).
-  Descarga el APK desde IzzyOnDroid (`apt.izzysoft.de`, busca "Traccar Client") o desde
-  GitHub `traccar/traccar-client-android`, sección *Releases*, versión 7.9.
-  En el celular activa "Orígenes desconocidos" para poder instalar el APK.
-- Android 8 o más nuevo: puede servir la versión de Play Store.
+- Android 8 o más nuevo (el celular que usamos es Android 8.0.1): instala **Traccar Client** desde
+  Play Store. La API entiende el formato de la versión nueva (JSON).
+- Si Play Store no la deja instalar, o el celular es Android 5 a 7: usa la **versión 7.9**
+  (la última que acepta Android 5). Descarga el APK desde IzzyOnDroid (`apt.izzysoft.de`,
+  busca "Traccar Client"). Activa "Orígenes desconocidos" para poder instalar el APK.
 
 ## 2. Configurarla
 
@@ -31,7 +31,9 @@ Después enciende **Estado del servicio**. En el registro de la app debe salir "
 
 ## 3. Que Android no la cierre
 
-- Ajustes → Batería → Aplicaciones protegidas (Huawei): activa Traccar Client.
+- Al abrirla por primera vez, da permiso de ubicación **"Permitir todo el tiempo"**.
+- Ajustes → Batería → Optimización de batería: pon Traccar Client en **No optimizar**
+  (en Huawei: Batería → Aplicaciones protegidas).
 - GPS encendido en modo "Alta precisión" y datos móviles activos.
 - Deja el celular conectado al cargador del camión.
 
