@@ -29,6 +29,10 @@ test('leerTraccar entiende el JSON de Traccar Client nuevo', () => {
   assert.deepStrictEqual(leerTraccar({}, cuerpo), { camion: 'CAMION-02', lat: 20.17, lng: -98.05, fuente: 'gps' });
 });
 
+test('leerTraccar entiende location=lat,lon', () => {
+  assert.deepStrictEqual(leerTraccar({ deviceid: 'CAMION-02', location: '20.1,-98.2' }), { camion: 'CAMION-02', lat: 20.1, lng: -98.2, fuente: 'gps' });
+});
+
 test('leerTraccar devuelve null si falta algo', () => {
   assert.strictEqual(leerTraccar({ id: 'CAMION-02', lat: '20.1' }), null);
   assert.strictEqual(leerTraccar({ lat: '20.1', lon: '-98' }), null);

@@ -19,8 +19,10 @@ function leerTraccar(query = {}, cuerpo = {}) {
   // Formato JSON del Traccar Client nuevo
   const coords = q.location?.coords;
   const id = q.id ?? q.deviceid ?? q.device_id;
-  const lat = aNumero(coords ? coords.latitude : q.lat);
-  const lng = aNumero(coords ? coords.longitude : (q.lon ?? q.lng));
+  // Algunos envían location=lat,lon en un solo texto
+  const partes = typeof q.location === 'string' ? q.location.split(',') : [];
+  const lat = aNumero(coords ? coords.latitude : (q.lat ?? partes[0]));
+  const lng = aNumero(coords ? coords.longitude : (q.lon ?? q.lng ?? partes[1]));
 
   if (id === undefined || id === null || id === '' || Number.isNaN(lat) || Number.isNaN(lng)) return null;
   // validar.js revisa los rangos de lat/lng y el largo del id
