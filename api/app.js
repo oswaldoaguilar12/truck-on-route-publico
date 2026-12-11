@@ -7,6 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const express = require('express');
 const { validar } = require('./validar');
+const { leerTraccar } = require('./traccar');
 const { buscarColonias } = require('./colonias');
 const { recorridoKm, velocidadKmh } = require('./geo');
 const db = require('./db');
@@ -56,7 +57,7 @@ function crearApp(opciones = {}) {
       version: '2.8',
       baseDeDatos: db.activa() ? 'MySQL' : 'memoria',
       rutas: [
-        'POST /ubicacion', 'GET /ubicacion', 'GET /ubicacion/historial?limite=50',
+        'POST /ubicacion', 'GET|POST /traccar/:clave', 'GET /ubicacion', 'GET /ubicacion/historial?limite=50',
         'GET /camiones', 'GET /estadisticas', 'GET /colonias?buscar=zaca', 'GET /panel', 'GET /privacidad',
         'POST /sesion', 'POST /usuarios', 'GET /avisos', 'GET /recorridos/en-curso', '/admin/*', '/chofer/*',
       ],
@@ -72,13 +73,9 @@ function crearApp(opciones = {}) {
     return a.length === b.length && crypto.timingSafeEqual(a, b);
   }
 
-  // El ESP32 (o simular.js) envía una ubicación
-  app.post('/ubicacion', async (req, res) => {
-    if (!claveCorrecta(req.get('X-Clave-GPS'))) return res.status(401).json({ error: 'Falta la clave del GPS o no es correcta' });
-    const resultado = validar(req.body);
-    if (!resultado.ok) return res.status(400).json({ error: resultado.error });
-
-    const ubicacion = { ...resultado.ubicacion, fecha: new Date().toISOString() };
+  // Guarda una ubicación ya validada: memoria, historial y MySQL (la usan el ESP32 y el celular)
+  async function guardar(datosValidos) {
+    const ubicacion = { ...datosValidos, fecha: new Date().toISOString() };
     ultimaUbicacion = ubicacion;
     const lista = historiales.get(ubicacion.camion) || [];
     lista.push(ubicacion);
@@ -93,7 +90,29 @@ function crearApp(opciones = {}) {
       }
     }
     console.log(`Ubicación recibida: ${ubicacion.camion} ${ubicacion.lat}, ${ubicacion.lng} (${ubicacion.fuente})`);
-    res.status(200).json(ubicacion);
+    return ubicacion;
+  }
+
+  // El ESP32 (o simular.js) envía una ubicación
+  app.post('/ubicacion', async (req, res) => {
+    if (!claveCorrecta(req.get('X-Clave-GPS'))) return res.status(401).json({ error: 'Falta la clave del GPS o no es correcta' });
+    const resultado = validar(req.body);
+    if (!resultado.ok) return res.status(400).json({ error: resultado.error });
+    res.status(200).json(await guardar(resultado.ubicacion));
+  });
+
+  // v2.16 (emergencia): un celular Android con la app Traccar Client manda su GPS.
+  // Traccar Client no deja poner encabezados, por eso la clave va en la dirección:
+  //   https://SERVIDOR/traccar/CLAVE_GPS   (sin CLAVE_GPS configurada: /traccar/cualquiera)
+  // Acepta GET y POST, con datos en la dirección (?id=..&lat=..&lon=..) o en JSON (Traccar Client nuevo).
+  app.all('/traccar/:clave', express.urlencoded({ extended: false }), async (req, res) => {
+    if (!['GET', 'POST'].includes(req.method)) return res.status(405).json({ error: 'Usa GET o POST' });
+    if (!claveCorrecta(req.params.clave)) return res.status(401).json({ error: 'Falta la clave del GPS o no es correcta' });
+    const datosCelular = leerTraccar(req.query, req.body);
+    if (!datosCelular) return res.status(400).json({ error: 'Faltan id, lat o lon' });
+    const resultado = validar(datosCelular);
+    if (!resultado.ok) return res.status(400).json({ error: resultado.error });
+    res.status(200).json(await guardar(resultado.ubicacion));
   });
 
   // Última ubicación (de un camión si se pide ?camion=CAMION-01)
